@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Hostels{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar animate-slideInLeft">
+        <div class="sidebar-header">
+            <h2 class="sidebar-title">Admin Panel</h2>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('admin.manage_consultancies') }}" class="active">Manage Hostels</a></li>
+            <li><a href="{{ url_for('admin.add_student_page') }}">Add Students</a></li>
+            <li><a href="{{ url_for('admin.filtered_data') }}">View Data</a></li>
+            <li><a href="{{ url_for('admin.announcements') }}">Announcements</a></li>
+            <li><a href="{{ url_for('admin.payment_history') }}">Payment History</a></li>
+        </ul>
+    </aside>
+    
+    <main class="main-content">
+        <div class="page-header animate-fadeIn">
+            <h1 class="page-title">Manage Hostels</h1>
+        </div>
+        
+        <button onclick="openModal('addConsultancyModal')" class="btn btn-primary animate-pulse">Add New Hostel</button>
+        
+        <div class="card animate-fadeIn">
+            <h3 class="card-header">Hostels List</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Contact Person</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for consultancy in consultancies %}
+                        <tr class="animate-fadeIn">
+                            <td>{{ consultancy.name }}</td>
+                            <td>{{ consultancy.contact_person }}</td>
+                            <td>{{ consultancy.email }}</td>
+                            <td>{{ consultancy.phone }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin.delete_consultancy', id=consultancy.id) }}" style="display:inline;">
+                                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure? This will permanently delete the hostel and its agents!')">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Add Hostel Modal -->
+<div id="addConsultancyModal" class="modal">
+    <div class="modal-content animate-scaleIn">
+        <div class="modal-header">
+            <h2>Add New Hostel</h2>
+            <span class="close" onclick="closeModal('addConsultancyModal')">&times;</span>
+        </div>
+        <form method="POST" action="{{ url_for('admin.add_consultancy') }}">
+            <div class="form-group">
+                <label class="form-label">Hostel Name</label>
+                <input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Contact Person</label>
+                <input type="text" name="contact_person" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input type="tel" name="phone" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Address</label>
+                <textarea name="address" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Payment Gateway ID</label>
+                <input type="text" name="payment_gateway_id" class="form-control" placeholder="Razorpay Key ID">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Payment Gateway Key</label>
+                <input type="text" name="payment_gateway_key" class="form-control" placeholder="Razorpay Secret Key">
+            </div>
+            <hr>
+            <h3>Agent Login Details</h3>
+            <div class="form-group">
+                <label class="form-label">Agent Username</label>
+                <input type="text" name="agent_username" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Agent Password</label>
+                <input type="password" name="agent_password" class="form-control" required>
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Add Hostel</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addConsultancyModal')" style="flex: 1;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .modal {
+        overflow-y: auto;
+    }
+    .modal-content {
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+</style>
+{% endblock %}
